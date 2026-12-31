@@ -1,51 +1,52 @@
+import java.util.HashMap;
+import java.util.Map;
+
 class Solution {
     public String minWindow(String s, String p) {
-        if (s.length() < p.length()) return "";
-        
-        int[] need = new int[26];
-        int[] have = new int[26];
-        
+        if (s == null || p == null || p.isEmpty() || s.length() < p.length()) return "";
+
+        Map<Character, Integer> need = new HashMap<>();
+        Map<Character, Integer> have = new HashMap<>();
+
         for (char c : p.toCharArray()) {
-            need[c - 'a']++;
+            need.put(c, need.getOrDefault(c, 0) + 1);
         }
-        
-        int required = 0;
-        for (int count : need) {
-            if (count > 0) required++;
-        }
-        
+
+        int required = need.size();
         int left = 0, right = 0;
         int formed = 0;
         int minLen = Integer.MAX_VALUE;
         int startIdx = -1;
-        
+
         while (right < s.length()) {
             char c = s.charAt(right);
-            int idx = c - 'a';
-            have[idx]++;
-            
-            if (need[idx] > 0 && have[idx] == need[idx]) {
+            int updated = have.getOrDefault(c, 0) + 1;
+            have.put(c, updated);
+
+            Integer needed = need.get(c);
+            if (needed != null && updated == needed) {
                 formed++;
             }
-            
+
             while (left <= right && formed == required) {
                 int currLen = right - left + 1;
                 if (currLen < minLen) {
                     minLen = currLen;
                     startIdx = left;
                 }
-                
+
                 char leftChar = s.charAt(left);
-                int leftIdx = leftChar - 'a';
-                have[leftIdx]--;
-                if (need[leftIdx] > 0 && have[leftIdx] < need[leftIdx]) {
+                int decremented = have.get(leftChar) - 1;
+                have.put(leftChar, decremented);
+                Integer leftNeeded = need.get(leftChar);
+                if (leftNeeded != null && decremented < leftNeeded) {
                     formed--;
                 }
                 left++;
             }
             right++;
         }
-        
+
         return startIdx == -1 ? "" : s.substring(startIdx, startIdx + minLen);
     }
 }
