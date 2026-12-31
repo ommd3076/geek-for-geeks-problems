@@ -1,19 +1,18 @@
 public class Solution {
     // Driver calls: sln.findPages(arr, k)
     public int findPages(int[] arr, int k) {
-        int n = arr.length;
-        if (k > n) return -1;
-        
-        int low = Integer.MIN_VALUE;
-        int high = 0;
+        if (arr == null || arr.length == 0 || k <= 0 || k > arr.length) return -1;
+
+        long low = arr[0];
+        long high = 0;
         for (int pages : arr) {
             low = Math.max(low, pages);
             high += pages;
         }
-        
-        int result = -1;
+
+        long result = -1;
         while (low <= high) {
-            int mid = low + (high - low) / 2;
+            long mid = low + (high - low) / 2;
             if (isPossible(arr, k, mid)) {
                 result = mid;
                 high = mid - 1;
@@ -21,12 +20,12 @@ public class Solution {
                 low = mid + 1;
             }
         }
-        return result;
+        return (int) result;
     }
 
-    private boolean isPossible(int[] arr, int k, int maxPages) {
+    private boolean isPossible(int[] arr, int k, long maxPages) {
         int count = 1;
-        int currentSum = 0;
+        long currentSum = 0;
         for (int pages : arr) {
             if (pages > maxPages) return false;
             if (currentSum + pages > maxPages) {
